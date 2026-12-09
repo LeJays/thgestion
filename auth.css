@@ -1,0 +1,32 @@
+/* Connexion et rôles */
+body.auth-locked{overflow:hidden}
+#authGate{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:24px;overflow:auto;
+ background:radial-gradient(1200px 600px at 15% -10%,#c7a66c33,transparent 60%),linear-gradient(160deg,#14231d,#1d3229 55%,#14231d)}
+#authGate[hidden]{display:none}
+.auth-card{width:min(440px,100%);background:var(--panel,#fff);border-radius:22px;padding:34px 32px 26px;box-shadow:0 30px 80px #0006;border-top:4px solid var(--gold,#c7a66c)}
+.auth-logo{width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;margin-bottom:14px;border:1px solid var(--line,#e3e9e3)}
+.auth-eyebrow{font-size:11px;letter-spacing:.16em;color:var(--muted,#69776f);font-weight:700;margin-bottom:6px}
+.auth-card h1{margin:4px 0 8px;font-size:26px}
+.auth-card form{display:grid;gap:12px;margin-top:16px}
+.auth-card .field{display:grid;gap:5px}
+.auth-card button[type=submit]{width:100%;padding:12px;font-weight:700}
+.auth-error{color:#a54737;min-height:1em;margin:0;font-size:14px}
+.auth-note{background:#f7f2e7;border-left:3px solid var(--gold,#c7a66c);padding:10px 12px;border-radius:8px;font-size:14px}
+.link-btn{background:none!important;border:0!important;color:var(--muted,#69776f);text-decoration:underline;padding:10px 0 0;cursor:pointer;box-shadow:none!important;font-size:14px}
+.user-chip{display:flex;align-items:center;gap:10px;padding-right:6px;margin-right:4px;border-right:1px solid var(--line,#e3e9e3)}
+.user-chip span{display:grid;line-height:1.15;text-align:right}
+.user-chip small{color:var(--muted,#69776f);font-size:12px}
+@media (max-width:700px){.user-chip span{display:none}}
+
+/* Assistant : aucune donnée financière affichée (le serveur ne les envoie pas non plus). */
+body.role-assistant #mainNav :is([data-page="overview"],[data-page="invoices"],[data-page="expenses"],[data-page="payroll"],[data-page="savings"],[data-page="equipment"],[data-page="reserve"],[data-page="balance"],[data-page="debts"],[data-page="access"]),
+body.role-assistant #detailTabs :is([data-tab="budget"],[data-tab="invoices"]),
+body.role-assistant :is([data-goto="budget"],[data-goto="invoices"]),
+body.role-assistant .stat:has(#statRevenue),
+body.role-assistant .card:has(#identityFinance),
+body.role-assistant .field:has(#price),
+body.role-assistant .field:has(#deposit),
+body.role-assistant .wfinance,
+body.role-assistant #panel-team :is(th,td):nth-child(4),
+body.role-assistant #panel-team :is(th,td):nth-child(5),
+body.role-assistant #exportBtn{display:none!important}

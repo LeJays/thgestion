@@ -1,0 +1,359 @@
+/* Alertes, indicateurs, factures et matériel */
+.nav-badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#c98a2e;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.nav-badge.danger{background:#b44a3a}
+.linkbtn{background:none;color:#7a6232;padding:0;font-size:11px;font-weight:600;text-decoration:underline;border-radius:0;margin-top:6px}
+.linkbtn:hover{transform:none;filter:none;color:#4f3e1b}
+.kpi .linkbtn{margin:0 0 0 6px}
+.danger-text{color:#a54737!important}
+.smallbtn{padding:6px 10px;font-size:11px}
+
+.alerts-card{margin:24px 0 8px}
+.alerts-card.ok{display:flex;align-items:center;gap:14px;padding:16px 20px;background:#f1f6f1;border:1px solid #d9e6da;border-radius:10px;flex-wrap:wrap}
+.alerts-card.ok .alert-dot{background:#5b8c63}
+.alerts-card.ok small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.alerts-card.ok>div{flex:1;min-width:200px}
+.alert-list{display:grid;gap:8px;margin-top:14px}
+.alert-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fffaf0;color:var(--ink);border:1px solid #f0e2c4;border-left:4px solid #c98a2e;border-radius:8px;padding:12px 14px;font-weight:400}
+.alert-item.danger{background:#fff3f0;border-color:#f1d3cc;border-left-color:#b44a3a}
+.alert-item:hover{filter:none;transform:none;background:#fff6e4}
+.alert-item.danger:hover{background:#ffebe6}
+.alert-text{flex:1;min-width:0}
+.alert-text strong{display:block;font-size:13px}
+.alert-text small{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.alert-item b{font-family:Manrope,sans-serif;white-space:nowrap;font-size:13px}
+.alert-dot{width:10px;height:10px;border-radius:50%;background:#c98a2e;flex-shrink:0}
+.alert-item.danger .alert-dot{background:#b44a3a}
+
+.kpi-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:26px;flex-wrap:wrap}
+.kpi-head label{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.kpi-head select{padding:6px 10px}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0 6px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 22px;box-shadow:var(--shadow);min-width:0}
+.kpi label{display:block;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.kpi strong{display:block;font:800 25px Manrope,sans-serif;letter-spacing:-.045em;margin-top:10px;overflow-wrap:anywhere}
+.kpi small{display:block;color:var(--muted);font-size:11px;margin-top:8px}
+.kpi.accent{background:var(--dark);border-color:var(--dark);color:#fff}
+.kpi.accent label,.kpi.accent small{color:#c5c0b4}
+.kpi.neg strong{color:#b44a3a}
+.kpi.accent.neg strong{color:#ffb3a6}
+.kpi.warn strong{color:#9a6a1e}
+.chart-legend{display:flex;gap:16px;font-size:11px;color:var(--muted);margin-top:8px}
+.chart-legend span{display:flex;align-items:center;gap:6px}
+.lg-bar{width:12px;height:10px;background:#b79a60;border-radius:2px;display:inline-block}
+.lg-line{width:16px;height:0;border-top:2px solid #5e6b80;display:inline-block}
+.revenue-chart .prev-line{fill:none;stroke:#5e6b80;stroke-width:2}
+.revenue-chart .prev-dot{fill:#fff;stroke:#5e6b80;stroke-width:2}
+
+.doc-status{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;background:#eef1f7;color:#2b4190;white-space:nowrap}
+.doc-status.paid{background:#e7f2e8;color:#3c7046}
+.doc-status.late{background:#fbe5e0;color:#a54737}
+.doc-status.draft{background:#f2f1ec;color:#77766f}
+.doc-status.muted{background:#f2f1ec;color:#99978e;text-decoration:line-through}
+.row-late td{background:#fff8f6}
+.row-muted td{color:#a3a199}
+.doc-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.new-doc-row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.new-doc-row .field{flex:1;min-width:220px;margin:0}
+.new-doc-row select{width:100%}
+.billing-card summary{cursor:pointer;font-size:13px;color:var(--ink)}
+body.biz-busy .inv-editor-actions button,body.biz-busy [data-inv-convert],body.biz-busy [data-inv-delete]{opacity:.55;pointer-events:none}
+
+/* Éditeur */
+dialog.inv-editor{width:min(920px,calc(100% - 20px));max-height:calc(100vh - 30px);overflow:auto;padding:24px 26px}
+.inv-editor-head{align-items:flex-start;margin-bottom:10px}
+.inv-editor h3{font-size:13px;margin:18px 0 8px}
+.inv-editor textarea{width:100%;resize:vertical}
+.inv-lines{display:grid;gap:6px;margin-bottom:8px}
+.inv-line-row{display:grid;grid-template-columns:minmax(0,1fr) 70px 130px 130px 36px;gap:8px;align-items:center}
+.inv-line-row input{width:100%;min-width:0}
+.inv-line-row strong{font-size:12px;text-align:right}
+.inv-line-head{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.inv-line-head span:nth-child(4){text-align:right}
+.inv-amounts{align-items:start;margin-top:14px}
+.inv-live{background:#faf9f6;border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.inv-editor-actions{position:sticky;bottom:-24px;background:#fff;padding:12px 0 4px;border-top:1px solid var(--line);flex-wrap:wrap}
+@media(max-width:700px){.inv-line-row{grid-template-columns:70px 1fr 36px;padding-bottom:8px;border-bottom:1px solid var(--line)}.inv-line-row [data-k=label]{grid-column:1/-1}.inv-line-row strong{display:none}.inv-line-head{display:none}dialog.inv-editor{padding:18px 14px}}
+
+/* Aperçu */
+dialog.inv-preview{width:min(900px,calc(100% - 16px));max-height:calc(100vh - 20px);padding:0;overflow:auto;background:#e9ebef}
+.inv-preview-bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line)}
+.inv-preview-page{padding:20px;display:flex;flex-direction:column;align-items:safe center;gap:20px;overflow-x:auto}
+.inv-preview-page .inv-doc{flex-shrink:0}
+.inv-preview-page .inv-doc{box-shadow:0 10px 40px #1a224026}
+
+/* ---- Documents : base commune ---- */
+/* Feuille A4 fixe : le contenu (.inv-sheet) est réduit par fitDocs() s'il dépasse, jamais coupé sur 2 pages. */
+.inv-doc{position:relative;width:210mm;height:297mm;background:#fff;color:#1f2430;font-family:'DM Sans',Arial,sans-serif;font-size:11.5px;line-height:1.45;overflow:hidden}
+.inv-sheet{width:210mm;min-height:297mm;display:flex;flex-direction:column;transform-origin:0 0}
+.inv-body{position:relative;padding:0 14mm;display:flex;flex-direction:column}
+.inv-label{font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6b7385;margin-bottom:4px}
+.inv-client{font:700 16px Manrope,Arial,sans-serif;overflow-wrap:anywhere}
+.inv-client-contact{font-size:11px;color:#525a6b;margin-top:2px}
+.inv-service{font:800 12.5px Manrope,Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;margin:14px 0 2px;color:#1d2f7a}
+.inv-desc{margin:4px 0 6px;color:#3c4352}
+.inv-desc p{margin:2px 0}
+.inv-desc .doc-sub,.inv-conditions .doc-sub{font-weight:700;margin-top:6px}
+.inv-desc ul,.inv-conditions ul{margin:2px 0;padding-left:18px}
+.inv-items{width:100%;border-collapse:collapse;margin-top:10px;min-width:0;font-size:11px}
+.inv-items th{font-size:9px;text-transform:uppercase;letter-spacing:.09em;text-align:left;padding:7px 8px;color:#fff}
+.inv-items th.num,.inv-items td.num{text-align:right;white-space:nowrap}
+.inv-items td{padding:6px 8px;border-bottom:1px solid #e3e6ec;vertical-align:top;background:transparent}
+.inv-items td small{color:#6b7385}
+.inv-items .idx{width:28px;color:#8a91a1}
+.inv-items td.empty{text-align:center;color:#999}
+.inv-totals{min-width:250px}
+.inv-subline{display:flex;justify-content:space-between;gap:20px;padding:5px 12px;font-size:12px;color:#4a5263}
+.inv-net{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:11px 12px;font:800 12px Manrope,Arial,sans-serif;letter-spacing:.06em;margin:4px 0}
+.inv-net strong{font-size:19px;letter-spacing:0}
+.inv-rest{font-weight:700;color:#1f2430}
+.inv-words{font-size:10.5px;color:#3c4352;margin:12px 0 0}
+.inv-words strong{color:#1f2430}
+.inv-conditions{margin-top:10px;font-size:10.5px}
+.inv-conditions>strong{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.inv-notes{margin-top:10px;font-size:11px;color:#555}
+.inv-cachet{width:104px;height:104px;display:block;margin:4px auto 0;flex-shrink:0;overflow:visible}
+.inv-cachet img{display:block;width:100%;height:100%;object-fit:contain;transform:rotate(-9deg);opacity:.95;max-width:none}
+.inv-foot{margin-top:auto;padding:8px 14mm 10px;font-size:9px;color:#6b7385;text-align:center;line-height:1.6}
+.inv-foot-row{display:flex;justify-content:center;flex-wrap:wrap;gap:0 14px}
+.inv-foot-row strong{color:#1f2430;letter-spacing:.06em}
+.inv-foot em{display:block;color:#2a3f9e;font-style:italic;font-size:10.5px}
+
+/* ---- FACTURE : bleu cachet, classique et sobre ---- */
+.fx-head{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:16px 14mm 12px}
+.fx-brand{display:flex;gap:12px;align-items:center}
+.fx-brand img{width:150px;height:72px;object-fit:cover;object-position:center}
+.fx-legal{margin-top:2px;font-size:9.5px;color:#6b7385}
+.fx-company{display:flex;flex-direction:column;font-size:10.5px;color:#4a5263}
+.fx-company strong{font:800 15px Manrope,Arial,sans-serif;color:#1d2f7a;letter-spacing:.04em}
+.fx-company small{font-size:10px;color:#2a46b0;margin-bottom:4px;letter-spacing:.06em}
+.fx-titlebox{text-align:right}
+.inv-payslip .inv-title{font:800 32px/1.05 Manrope,Arial,sans-serif;color:#1d2f7a;letter-spacing:.14em;margin:0 0 4px}
+.inv-payslip .inv-title{font-size:25px}
+.fx-meta{display:grid;grid-template-columns:repeat(4,1fr);margin:0 14mm;border:1px solid #d5dbea;border-radius:6px;overflow:hidden}
+.fx-meta>div{padding:7px 12px;border-left:1px solid #d5dbea;display:flex;flex-direction:column}
+.fx-meta>div:first-child{border-left:0}
+.fx-meta span{font-size:8.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6b7385}
+.fx-meta strong{font:700 12px Manrope,Arial,sans-serif;color:#1f2430}
+.fx-meta>div:last-child{background:#1d2f7a}.fx-meta>div:last-child span{color:#b9c6ec}.fx-meta>div:last-child strong{color:#fff}
+.fx-titlebox dl{display:grid;grid-template-columns:auto auto;gap:2px 12px;margin:0;font-size:11px;justify-content:end}
+.fx-titlebox dt{color:#6b7385}.fx-titlebox dd{margin:0;font-weight:700}
+.inv-paid-badge{display:inline-block;border:2px solid #1f8a4c;color:#1f8a4c;font:800 11px Manrope,Arial,sans-serif;letter-spacing:.15em;padding:2px 10px;border-radius:4px;transform:rotate(-4deg);margin-bottom:6px}
+.fx-parties{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 14mm 0}
+.fx-card{background:#f5f7fc;border-left:3px solid #2a46b0;padding:8px 14px;border-radius:0 6px 6px 0}
+.fx-event{font:700 14px Manrope,Arial,sans-serif}
+.inv-payslip .inv-items th{background:#1d2f7a}
+.inv-payslip .inv-items tbody tr:nth-child(even) td{background:#f7f8fc}
+.fx-summary{display:flex;justify-content:space-between;gap:24px;margin-top:12px;align-items:flex-start}
+.fx-left{flex:1}.fx-left .inv-words{margin-top:0}
+.inv-payslip .inv-net{background:#1d2f7a;color:#fff;border-radius:4px}
+.fx-sign{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:14px}
+.fx-thanks{font:italic 400 13px Georgia,'Times New Roman',serif;color:#1d2f7a;padding-bottom:8px}
+.fx-thanks small{display:block;font:400 10px 'DM Sans',Arial,sans-serif;color:#6b7385;margin-top:4px}
+.fx-signbox{width:220px;text-align:center}
+.fx-signline{border-top:1px solid #9aa1b1;margin-top:4px;padding-top:4px;font-size:10px;font-weight:700;letter-spacing:.06em}
+.inv-payslip .inv-foot{border-top:3px solid #1d2f7a;background:#f3f5fb}
+.inv-payslip .fx-topbar{height:8px;background:linear-gradient(90deg,#1d2f7a,#2a46b0 70%,#7f9ad8)}
+
+/* ---- FACTURE : mise en page classique d'entreprise, encre noire et bleu du cachet ---- */
+.inv-facture{--ink:#141a2e;--blue:#1f3a93;--mute:#6a7183;--rule:#d9dce3;color:var(--ink)}
+.inv-facture .inv-sheet{border-top:6px solid var(--blue)}
+.iv-head{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:11mm 16mm 7mm}
+.iv-logo{width:236px;height:108px;overflow:hidden;position:relative;margin-left:-6px}
+.iv-logo img{position:absolute;width:296px;height:296px;left:-24px;top:-106px;mix-blend-mode:multiply}
+.iv-titlebox{text-align:right}
+.inv-facture .inv-title{font:800 34px/1 Manrope,Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--ink);margin:0 -.24em 8px 0}
+.iv-number{font-size:12px;color:var(--mute);letter-spacing:.04em}
+.iv-number strong{color:var(--blue);font:800 14px Manrope,Arial,sans-serif;letter-spacing:.03em}
+.inv-facture .inv-paid-badge{margin:8px 0 0}
+.iv-parties{display:grid;grid-template-columns:1.05fr 1fr 1.1fr;margin:0 16mm;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule)}
+.iv-parties>*{padding:10px 14px 11px;border-left:1px solid var(--rule);min-width:0}
+.iv-parties>*:first-child{border-left:0;padding-left:0}
+.iv-parties>*:last-child{padding-right:0}
+.iv-party{display:flex;flex-direction:column;font-size:10.5px;color:#4a5164;line-height:1.5}
+.iv-party>strong{font:800 13px Manrope,Arial,sans-serif;color:var(--ink);letter-spacing:.04em}
+.iv-activity{color:var(--blue);font-weight:600;font-size:10px;margin-bottom:2px}
+.inv-facture .inv-label{color:var(--blue);font-size:8.5px;letter-spacing:.16em;margin-bottom:5px}
+.inv-facture .inv-client{font:800 15px Manrope,Arial,sans-serif;color:var(--ink);margin-bottom:2px}
+.iv-facts{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:10.5px;align-content:start}
+.iv-facts dt{color:var(--mute)}
+.iv-facts dd{margin:0;font-weight:700;text-align:right;color:var(--ink);overflow-wrap:anywhere}
+.inv-facture .inv-body{padding:0 16mm}
+.iv-object{display:grid;grid-template-columns:24mm 1fr;gap:10px;padding:11px 0 2px}
+.iv-object .inv-label{padding-top:2px}
+.inv-facture .inv-service{margin:0 0 2px;font:800 12.5px Manrope,Arial,sans-serif;letter-spacing:.03em;text-transform:none;color:var(--ink)}
+.inv-facture .inv-desc{margin:2px 0 0;font-size:10.5px;color:#4a5164}
+.inv-facture .inv-items{margin-top:12px;font-size:11px}
+.inv-facture .inv-items th{background:transparent;color:var(--ink);font-size:8.5px;letter-spacing:.14em;padding:8px 8px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink)}
+.inv-facture .inv-items th:first-child,.inv-facture .inv-items td:first-child{padding-left:0}
+.inv-facture .inv-items th:last-child,.inv-facture .inv-items td:last-child{padding-right:0}
+.inv-facture .inv-items td{padding:8px;border-bottom:1px solid var(--rule)}
+.inv-facture .inv-items td:last-child{font-weight:700}
+.inv-facture .inv-items .idx{color:var(--mute);width:30px}
+.iv-summary{display:flex;justify-content:space-between;align-items:flex-start;gap:28px;margin-top:12px}
+.iv-words{flex:1;padding-top:4px}
+.inv-facture .inv-words{margin:0;padding:9px 12px;border-left:3px solid var(--blue);background:#f4f6fb;font-size:10.5px;color:#3d4457}
+.inv-facture .inv-totals{min-width:262px}
+.inv-facture .inv-subline{padding:4px 0;font-size:11.5px;color:#4a5164}
+.inv-facture .inv-net{background:var(--ink);color:#fff;border-radius:0;padding:10px 12px;margin:6px 0;letter-spacing:.12em;font-size:10.5px}
+.inv-facture .inv-net strong{font-size:18px}
+.inv-facture .inv-rest{color:var(--blue);border-top:1px solid var(--rule);padding-top:7px;font-size:12px}
+.iv-bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:28px;padding:14px 16mm 8mm}
+.iv-terms{flex:1;font-size:10.5px;color:#4a5164}
+.inv-facture .inv-conditions{margin:0}
+.inv-facture .inv-conditions>strong{color:var(--blue);font-size:8.5px;letter-spacing:.16em;margin-bottom:4px}
+.iv-ref{margin:10px 0 0;font-size:10px;color:var(--mute)}
+.iv-ref strong{color:var(--ink)}
+.iv-sign{width:200px;text-align:center;flex-shrink:0}
+.iv-sign .inv-cachet{width:112px;height:112px;margin:0 auto}
+.iv-signline{margin-top:6px;padding-top:5px;border-top:1px solid var(--rule);font:700 10.5px Manrope,Arial,sans-serif;letter-spacing:.06em;color:var(--ink)}
+.iv-sched{width:100%;border-collapse:collapse;font-size:10.5px}
+.iv-sched td{padding:3px 0;border-bottom:1px dotted var(--rule);background:transparent}
+.iv-sched td.num{text-align:right;white-space:nowrap;padding-left:10px}
+.iv-accept{margin-top:10px;border:1px dashed var(--rule);padding:8px 10px;min-height:52px}
+.iv-accept small{display:block;font-size:9.5px;color:var(--mute)}
+.inv-facture .inv-foot{margin-top:0;border-top:1px solid var(--rule);margin:0 16mm;padding:7px 0 9mm;color:var(--mute)}
+.inv-facture .inv-foot em{color:var(--blue)}
+
+/* ---- BULLETIN DE PAIE ---- */
+.bp-period{font:700 11px Manrope,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#2a46b0}
+.bp-dl{display:grid;grid-template-columns:auto 1fr;gap:1px 12px;margin:4px 0 0;font-size:10.5px}
+.bp-dl dt{color:#6b7385}.bp-dl dd{margin:0;font-weight:600}
+.bp-cumul{display:flex;gap:10px;margin-top:10px}
+.bp-cumul>div{flex:1;border:1px solid #d5dbea;border-radius:6px;padding:6px 10px;display:flex;flex-direction:column}
+.bp-cumul span{font-size:8.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6b7385}
+.bp-cumul strong{font:700 12px Manrope,Arial,sans-serif}
+.bp-signs{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+.bp-signbox{border:1px solid #d5dbea;border-radius:6px;padding:10px;min-height:150px;text-align:center;display:flex;flex-direction:column}
+.bp-signbox small{font-size:9.5px;color:#8a91a1}
+.bp-signbox .fx-signline{margin-top:auto}
+.bp-note{font-size:9.5px;font-style:italic;color:#6b7385;margin:10px 0 0;text-align:center}
+
+/* Hors écran (et non masquée) pour pouvoir mesurer et ajuster les documents avant impression. */
+#invoicePrintArea{position:absolute;left:-10000px;top:0;width:210mm;pointer-events:none}
+
+@media print{
+  @page{size:A4;margin:0}
+  body.printing-invoice{background:#fff!important;margin:0}
+  body.printing-invoice>*:not(#invoicePrintArea){display:none!important}
+  html:has(body.printing-invoice){background:#fff!important}
+  body.printing-invoice #invoicePrintArea{display:block!important;position:static;left:auto;width:210mm}
+  body.printing-invoice .inv-doc{width:210mm;height:296.5mm;box-shadow:none;break-after:page;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.printing-invoice .inv-doc:last-child{break-after:auto}
+}
+@media(max-width:1200px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.kpi-grid{grid-template-columns:1fr 1fr;gap:9px}.kpi{padding:14px}.kpi strong{font-size:18px}.alert-item{flex-wrap:wrap}.alert-item b{margin-left:24px}.inv-preview-page{padding:8px}}
+
+/* Rappels WhatsApp / SMS */
+.reminders-card{margin:16px 0 8px}
+.reminder-list{display:grid;gap:8px;margin-top:12px}
+.reminder-item{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid #e4e8ef;border-left:4px solid #3c6fb3;border-radius:8px;padding:12px 14px;background:#f7f9fc}
+.reminder-item.salary{border-left-color:#5b8c63;background:#f4f8f4}
+.reminder-text{flex:1;min-width:220px}
+.reminder-text strong{display:block}
+.reminder-text small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.reminder-text em{display:block;white-space:pre-line;font-style:normal;font-size:12px;color:var(--muted);margin-top:6px;line-height:1.45}
+.reminder-actions{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.reminder-btn{display:inline-block;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;color:#fff;white-space:nowrap}
+.reminder-btn.wa{background:#1f9d55}
+.reminder-btn.sms{background:#3c6fb3}
+.reminder-btn:hover{filter:brightness(.92)}
+.reminders-card.compact{padding:14px 16px}
+.reminders-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.reminders-card.compact .eyebrow{margin:0}
+.reminders-card.compact h2{font-size:16px;margin:0}
+.reminder-help summary{cursor:pointer;list-style:none;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;background:#e4e8ef;color:var(--muted);font-size:11px;font-weight:700}
+.reminder-help summary::-webkit-details-marker{display:none}
+.reminder-help[open]{flex-basis:100%}
+.reminders-card.compact .reminder-list{gap:6px;margin-top:8px;max-height:260px;overflow:auto}
+.reminders-card.compact .reminder-item{padding:7px 10px;gap:10px;border-left-width:3px}
+.reminders-card.compact .reminder-text{min-width:180px}
+.reminders-card.compact .reminder-text strong{display:inline;font-size:13px}
+.reminders-card.compact .reminder-text small{display:inline;margin-left:6px;font-size:11px}
+.reminder-msg summary{cursor:pointer;font-size:11px;color:var(--muted);margin-top:2px}
+.reminder-msg em{margin-top:4px}
+.reminder-item.leaving{opacity:0;transform:translateX(12px);transition:opacity .35s,transform .35s}
+.reminder-sent{font-size:11px;color:#5b8c63;font-weight:600}
+.reminder-sent:empty{display:none}
+@media print{.reminders-card,.reminder-actions{display:none}}
+.vendor-pending{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.vendor-search{display:flex;flex-direction:column;gap:4px;font-size:.8rem;min-width:200px}
+.vendor-phone{white-space:nowrap;font-weight:600}
+.vendor-add{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vendor-add select{width:auto;min-width:220px;max-width:100%}
+.vendor-add-hint{margin-top:8px}
+/* Dettes et argent dehors */
+.debts-layout{display:grid;gap:16px;margin:22px 0}
+.debts-layout>*{min-width:0}
+.debts-layout .card{margin:0}
+.debts-forms{display:grid;gap:16px}
+.debts-forms .fields{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.debts-layout td small.hint{white-space:nowrap}
+.debts-layout td:nth-child(2){white-space:nowrap}
+.debts-layout .doc-actions{min-width:150px}
+tr.debt-late td{background:#fdf3f0}
+.debt-payments{margin-top:4px;font-size:12px}
+.debt-payments summary{cursor:pointer;color:var(--muted)}
+.debt-payments div{margin-top:4px;white-space:nowrap}
+.debt-payments .linkbtn{margin:0 0 0 4px}
+.debt-relance{flex-basis:100%;display:flex;justify-content:flex-end}
+.debt-pay-card{border-top:3px solid #c7a66c}
+.reminder-item.client{border-left-color:#c7a66c;background:#fbf8f1}
+.thanks-card .reminder-item{margin-top:10px}
+
+/* ---- REÇU DE PAIEMENT EMPLOYÉ : deux exemplaires A5 sur une feuille A4 ---- */
+.inv-receipt{--ink:#141a2e;--blue:#1f3a93;--mute:#6a7183;--rule:#d9dce3;color:var(--ink)}
+.inv-receipt .inv-sheet{justify-content:space-between}
+.rc-copy{height:144mm;box-sizing:border-box;padding:8mm 14mm 6mm;display:flex;flex-direction:column;border-top:5px solid var(--blue)}
+.rc-cut{display:flex;align-items:center;justify-content:center;border-top:1px dashed #9aa1b1;margin:0 8mm;height:0}
+.rc-cut span{background:#fff;padding:0 10px;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:#9aa1b1;transform:translateY(-1px)}
+.rc-head{display:flex;justify-content:space-between;align-items:center;gap:18px;padding-bottom:5mm;border-bottom:1.5px solid var(--ink)}
+.rc-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.rc-logo{width:150px;height:68px;overflow:hidden;position:relative;flex-shrink:0;margin-left:-4px}
+.rc-logo img{position:absolute;width:188px;height:188px;left:-15px;top:-67px;mix-blend-mode:multiply}
+.rc-company{display:flex;flex-direction:column;font-size:9.5px;line-height:1.45;color:#4a5164;min-width:0}
+.rc-company strong{font:800 12.5px Manrope,Arial,sans-serif;color:var(--ink);letter-spacing:.04em}
+.rc-activity{color:var(--blue);font-weight:600}
+.rc-legal{font-size:8.5px;color:var(--mute)}
+.rc-titlebox{text-align:right;flex-shrink:0}
+.rc-copytag{display:inline-block;font-size:7.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);padding:2px 7px;margin-bottom:6px}
+.inv-receipt .inv-title{font:800 21px/1.05 Manrope,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);margin:0 -.16em 5px 0}
+.rc-number{font-size:11px;color:var(--mute)}
+.rc-number strong{color:var(--blue);font:800 13px Manrope,Arial,sans-serif;letter-spacing:.03em}
+.rc-meta{display:grid;grid-template-columns:repeat(4,1fr);margin:0;border-bottom:1px solid var(--rule)}
+.rc-meta>div{padding:6px 10px;border-left:1px solid var(--rule)}
+.rc-meta>div:first-child{border-left:0;padding-left:0}
+.rc-meta dt{font-size:7.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+.rc-meta dd{margin:1px 0 0;font:700 11px Manrope,Arial,sans-serif;text-transform:capitalize}
+.rc-main{display:flex;gap:18px;align-items:stretch;margin-top:5mm}
+.rc-text{flex:1;font-size:11px;color:#3d4457;min-width:0}
+.rc-text p{margin:0}
+.rc-text strong{color:var(--ink)}
+.rc-words{margin:6px 0 8px!important;padding:7px 11px;border-left:3px solid var(--blue);background:#f4f6fb;font:700 11.5px Manrope,Arial,sans-serif;color:var(--ink)}
+.rc-lines{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:10.5px}
+.rc-lines dt{color:var(--mute)}.rc-lines dd{margin:0;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.rc-amount{width:56mm;flex-shrink:0;background:var(--ink);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:10px;position:relative}
+.rc-amount span{font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:#b9c3e0}
+.rc-amount strong{font:800 20px Manrope,Arial,sans-serif;margin-top:4px;white-space:nowrap}
+.rc-paid{margin-top:8px;font:800 10px Manrope,Arial,sans-serif;font-style:normal;letter-spacing:.2em;color:#7fd3a0;border:1.5px solid #7fd3a0;padding:2px 10px;transform:rotate(-4deg)}
+.rc-signs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:auto;padding-top:4mm}
+.rc-sign{border:1px solid var(--rule);padding:7px 10px 6px;height:33mm;box-sizing:border-box;text-align:center;display:flex;flex-direction:column}
+.inv-receipt .inv-label{color:var(--blue);font-size:8px;letter-spacing:.16em;margin-bottom:2px}
+.rc-sign small{font-size:8.5px;color:var(--mute)}
+.rc-sign .inv-cachet{width:74px;height:74px;margin:-4px auto 0}
+.rc-signline{margin-top:auto;border-top:1px solid #9aa1b1;padding-top:3px;font-size:9px;font-weight:700;letter-spacing:.05em}
+.rc-foot{margin:4px 0 0;font-size:8.5px;color:var(--mute);text-align:center}
+.reminder-item.task{border-left-color:#8a5cb8;background:#f8f5fc}
+.task-assign{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.task-assign select,.task-assign input{width:auto;min-width:150px;padding:5px 8px;font-size:13px}
+.task-notices{margin-top:18px;border-top:1px solid #e7ece7;padding-top:14px}
+.task-notices h3{margin:0 0 4px}
+
+/* Envoi des documents (WhatsApp, SMS, e-mail) */
+dialog.send-dialog{width:min(720px,calc(100% - 20px))}
+.send-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start}
+.send-actions .reminder-btn{padding:10px 16px;font-size:13px;border-radius:10px}
+.reminder-btn.send-mail{background:#6b5a2e}
+.send-btn.disabled{opacity:.45;cursor:not-allowed}
+.send-link{overflow-wrap:anywhere}
+.send-link a{color:#3c6fb3}
+.doc-actions [disabled]{opacity:.45;pointer-events:none}
