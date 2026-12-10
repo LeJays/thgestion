@@ -54,10 +54,18 @@ async function migrate() {
   }
 }
 
+function headerValue(value){return Array.isArray(value)?value.join(','):value||''}
+function authRequest(req,url){
+  return new Request(url,{headers:new Headers({
+    origin:headerValue(req.headers.origin),
+    'x-workspace-key':headerValue(req.headers['x-workspace-key']),
+  })});
+}
 async function authRoute(req,res,url){
   if(url.pathname==='/api/auth/register-manager'&&req.method==='POST'){
-    sameOrigin(new Request(url,{headers:new Headers({origin:req.headers.origin||'', 'x-workspace-key':req.headers['x-workspace-key']||''})}));
-    const workspace=workspaceFromKey(new Request(url,{headers:new Headers({'origin':req.headers.origin||'', 'x-workspace-key':req.headers['x-workspace-key']||''})}));
+    const incoming=authRequest(req,url);
+    sameOrigin(incoming);
+    const workspace=workspaceFromKey(incoming);
     if(!workspace)return json(res,401,{error:'Espace local invalide. Recharge la page puis réessaie.'});
     const data=await bodyJson(req),email=normalizeEmail(data.email),name=String(data.name||'').trim();
     if(!/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(email))return json(res,400,{error:'Adresse email invalide.'});
@@ -111,9 +119,12 @@ export function initializeRuntime(){
 }
 
 function requestUrl(req){
-  const host=String(req.headers['x-forwarded-host']||req.headers.host||'localhost').split(',')[0].trim();
-  const proto=String(req.headers['x-forwarded-proto']||(process.env.VERCEL?'https':'http')).split(',')[0].trim();
-  return new URL(req.url||'/',`${proto}://${host}`);
+  const host=headerValue(req.headers['x-forwarded-host']||req.headers.host||'localhost').split(',')[0].trim();
+  const proto=headerValue(req.headers['x-forwarded-proto']||(process.env.VERCEL?'https':'http')).split(',')[0].trim();
+  const raw=req.url||'/';
+  const absolute=/^https?:\/\//i.test(raw)?new URL(raw):null;
+  const path=(absolute?absolute.pathname+absolute.search:raw)||'/';
+  return new URL(path.startsWith('/')?path:`/${path}`,`${proto}://${host}`);
 }
 
 export async function handleRequest(req,res,{serverless=false}={}){

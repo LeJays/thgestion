@@ -7,16 +7,19 @@ const actorStore=new AsyncLocalStorage<{email:string}>();
 export const withActor=(fn:(req:Request)=>Promise<Response>)=>(req:Request)=>actorStore.run({email:''},()=>fn(req));
 export const ROLES=['gerant','assistant'] as const;
 export type Role=typeof ROLES[number];
+// Le nom d'hôte suffit : sur Vercel la requête interne est en http, le navigateur envoie https.
 export function sameOrigin(req:Request){
  const origin=req.headers.get('Origin');
- if(origin&&origin!==new URL(req.url).origin)throw new Error('403:Origine refusée.');
+ if(!origin)return;
+ let sent:URL;
+ try{sent=new URL(origin)}catch{throw new Error('403:Origine refusée.')}
+ if(sent.hostname.toLowerCase()!==new URL(req.url).hostname.toLowerCase())throw new Error('403:Origine refusée.');
 }
 // Ancienne clé d'espace liée au navigateur : sert uniquement à rattacher les dossiers existants au compte du gérant.
 export function workspaceFor(req:Request){
  const key=req.headers.get('X-Workspace-Key')||'';
  if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(key))throw new Error('401:Accès non autorisé.');
- const origin=req.headers.get('Origin');
- if(origin&&origin!==new URL(req.url).origin)throw new Error('403:Origine refusée.');
+ sameOrigin(req);
  return createHash('sha256').update(key).digest('hex');
 }
 export function workspaceFromKey(req:Request){try{return workspaceFor(req)}catch{return null}}
