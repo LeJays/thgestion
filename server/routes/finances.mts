@@ -1,4 +1,4 @@
-import {accessFor,viewFor,keepWeddingFinance,requireManager,withActor,transaction,snapshot,readSnapshot,syncAlreadyApplied,audit,validAmount,validDate,validId,errorResponse} from '../lib/finance.mjs';
+import {accessFor,viewFor,keepWeddingFinance,requireManager,isManagerRole,withActor,transaction,snapshot,readSnapshot,syncAlreadyApplied,audit,validAmount,validDate,validId,errorResponse} from '../lib/finance.mjs';
 import {getStore} from '../platform/blobs.mjs';
 import {randomUUID} from 'node:crypto';
 import math from '../../finance-math.js';
@@ -18,7 +18,7 @@ export default withActor(async(req:Request)=>{
     if(!Array.isArray(body.weddings)||body.weddings.length>2000)throw Error('400:Dossiers invalides.');
     const ids=new Set();
     for(const w of body.weddings){
-     if(role!=='gerant'&&w&&typeof w==='object')Object.assign(w,keepWeddingFinance(w,state.weddings.find((x:any)=>x.id===w.id)));
+     if(!isManagerRole(role)&&w&&typeof w==='object')Object.assign(w,keepWeddingFinance(w,state.weddings.find((x:any)=>x.id===w.id)));
      if(!validId(w.id)||ids.has(w.id)||typeof w.client!=='string'||w.client.length>300||!validAmount(w.price,true)||!validAmount(w.deposit,true)||w.deposit>w.price||!Array.isArray(w.vendors)||!Array.isArray(w.expenses)||!Array.isArray(w.tasks)||!Array.isArray(w.deliverables)||!Array.isArray(w.reminders)||!w.specificCosts)throw Error('400:Vérifiez les dossiers : montants entiers positifs et encaissements inférieurs ou égaux au contrat.');
      if([...Object.values(w.specificCosts),...w.vendors.flatMap((v:any)=>[v.price,v.paid]),...w.expenses.flatMap((e:any)=>[e.planned,e.actual])].some(n=>!validAmount(n,true)))throw Error('400:Montant de dépense invalide.');
      if(w.vendors.some((v:any)=>v.paid>v.price))throw Error('400:Le paiement d’un prestataire dépasse son coût.');

@@ -1,6 +1,6 @@
 import {getDatabase} from '../platform/database.mjs';
 import {getUser,admin} from '../platform/identity.mjs';
-import {ROLES,normalizeEmail,sameOrigin,workspaceFromKey,errorResponse,accessFor,requireManager} from '../lib/finance.mjs';
+import {ROLES,isManagerRole,normalizeEmail,sameOrigin,workspaceFromKey,errorResponse,accessFor,requireManager} from '../lib/finance.mjs';
 // Comptes de l'équipe. Le premier compte (gérant) rattache les dossiers déjà présents sur l'appareil
 // habituel ; il crée ensuite les comptes de ses assistants depuis la page « Comptes et accès ».
 const headers={'Cache-Control':'no-store'};
@@ -41,7 +41,7 @@ export default async(req:Request)=>{
    const email=normalizeEmail(user?.email);
    const row=email?(await pool.query('SELECT email,role,name,workspace FROM workspace_members WHERE email=$1',[email])).rows[0]||null:null;
    const setup=row?{available:false,reason:''}:await setupState(pool,req);
-   const list=row?.role==='gerant'?await members(pool,row.workspace):[];
+   const list=row&&isManagerRole(row.role)?await members(pool,row.workspace):[];
    const member=row?{email:row.email,role:row.role,name:row.name}:null;
    return Response.json({user:user?{email,name:user.name||''}:null,member,setup:{available:setup.available,reason:setup.reason,records:(setup as any).records||0},members:list},{headers});
   }

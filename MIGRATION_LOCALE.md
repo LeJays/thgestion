@@ -11,7 +11,7 @@ La règle de migration est de conserver les méthodes, calculs, validations, dro
 - Interface React servie localement.
 - API Node.js locale sous `/api/*`.
 - PostgreSQL Neon via `DATABASE_URL` chargée côté serveur.
-- Authentification locale avec mots de passe hachés et sessions serveur, en gardant les rôles gérant/assistant.
+- Authentification locale avec mots de passe hachés et sessions serveur, en gardant les rôles gérant/admin/assistant.
 - Stockage des fichiers joints et documents partagés dans Neon, avec les mêmes contrôles d’accès et de format.
 - Migrations PostgreSQL existantes conservées et exécutables depuis la machine.
 

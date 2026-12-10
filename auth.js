@@ -1,5 +1,5 @@
 /* Comptes et rôles : connexion obligatoire avant d'ouvrir l'espace de gestion.
-   - Gérant : voit et gère tout, crée les comptes de l'équipe.
+   - Gérant/admin : voit et gère tout, crée les comptes de l'équipe.
    - Assistant : prestations, programme, équipe, tâches, livraison et rappels, sans aucun montant. */
 (function(){
  const I=window.LocalIdentity;
@@ -9,9 +9,9 @@
  let resolveReady,entered=false;
  window.authReady=new Promise(r=>resolveReady=r);
  window.authInfo=null;
- window.isManager=()=>window.authInfo?.member?.role==='gerant';
- const ROLE_LABELS={gerant:'Gérant',assistant:'Assistant'};
- const ROLE_HINTS={gerant:'Accès complet : finances, salaires, factures, comptes.',assistant:'Prestations, programme, équipe, tâches et livraison. Aucun montant visible.'};
+ window.isManager=()=>['gerant','admin'].includes(window.authInfo?.member?.role);
+ const ROLE_LABELS={gerant:'Gérant',admin:'Administrateur',assistant:'Assistant'};
+ const ROLE_HINTS={gerant:'Accès complet : finances, salaires, factures, comptes.',admin:'Accès complet : finances, salaires, factures, comptes.',assistant:'Prestations, programme, équipe, tâches et livraison. Aucun montant visible.'};
  const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
  const gate=document.createElement('section');
@@ -98,7 +98,7 @@
  }
 
  function enter(s){
-  document.body.classList.remove('auth-locked','role-gerant','role-assistant');
+  document.body.classList.remove('auth-locked','role-gerant','role-admin','role-assistant');
   document.body.classList.add('role-'+s.member.role);
   gate.hidden=true;
   renderUserChip(s);
@@ -126,7 +126,7 @@
  /* Page « Comptes et accès » (gérant). */
  window.renderAccessPage=function(v){
   const s=window.authInfo;if(!s?.member)return;
-  if(s.member.role!=='gerant'){v.innerHTML='<div class="card"><p class="muted">Cette page est réservée au gérant.</p></div>';return}
+  if(!window.isManager()){v.innerHTML='<div class="card"><p class="muted">Cette page est réservée au gérant ou à l’administrateur.</p></div>';return}
   const rows=(s.members||[]).map(m=>`<tr><td><strong>${h(m.name||'—')}</strong><br><small>${h(m.email)}</small></td><td>${m.email===s.member.email?`${ROLE_LABELS[m.role]} <small>(vous)</small>`:`<select data-role-for="${h(m.email)}" aria-label="Rôle de ${h(m.name||m.email)}">${Object.entries(ROLE_LABELS).map(([k,l])=>`<option value="${k}" ${k===m.role?'selected':''}>${l}</option>`).join('')}</select>`}</td><td>${h(new Date(m.addedAt).toLocaleDateString('fr-FR'))}</td><td>${m.email===s.member.email?'':`<button class="secondary danger-text" data-remove="${h(m.email)}">Retirer l’accès</button>`}</td></tr>`).join('');
   v.innerHTML=`<div class="page-heading"><div><div class="eyebrow">TH Photography / Pilotage de l’entreprise</div><h1>Comptes et accès</h1><p class="muted page-intro">Chaque membre de l’équipe se connecte avec son propre compte. Le rôle décide de ce qu’il voit. Toutes les modifications sont signées dans le journal d’activité du bilan financier.</p></div></div>
   <div class="finance-grid">

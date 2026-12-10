@@ -72,8 +72,8 @@ async function authRoute(req,res,url){
     if(!name||name.length>120)return json(res,400,{error:'Indique ton nom.'});
     if(typeof data.password!=='string'||data.password.length<8||data.password.length>200)return json(res,400,{error:'Le mot de passe doit contenir au moins 8 caractères.'});
     const pool=getDatabase().pool;
-    const member=(await pool.query("SELECT email FROM workspace_members WHERE workspace=$1 AND role='gerant' AND lower(email)=$2 LIMIT 1",[workspace,email])).rows[0];
-    if(!member)return json(res,403,{error:'Cette adresse ne correspond pas au compte gérant de cet espace.'});
+    const member=(await pool.query("SELECT email FROM workspace_members WHERE workspace=$1 AND role IN ('gerant','admin') AND lower(email)=$2 LIMIT 1",[workspace,email])).rows[0];
+    if(!member)return json(res,403,{error:'Cette adresse ne correspond pas au compte gérant ou administrateur de cet espace.'});
     try{await admin.createUser({email,password:data.password,data:{user_metadata:{full_name:name}}})}
     catch(error){return json(res,error.status===422?409:500,{error:error.status===422?'Un compte local existe déjà avec cette adresse. Connecte-toi.':'Création du compte impossible.'})}
     const token=await createSession(email);

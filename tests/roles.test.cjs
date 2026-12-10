@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
 const math=require('../finance-math.js');
 function load(path,imports){const exports={};const code=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;vm.runInNewContext(code,{exports,require:id=>id in imports?imports[id]:require(id),Response,Request,URL,Date,Buffer,Set,Map});return exports}
-const lib=load('server/lib/finance.mts',{'../platform/database.mjs':{getDatabase(){throw Error('Unexpected database access')}}});
+const lib=load('server/lib/finance.mts',{'../platform/database.mjs':{getDatabase(){throw Error('Unexpected database access')}},'../platform/identity.mjs':{getUser:async()=>null}});
 const wedding={id:'w1',type:'mariage',client:'Aïcha & Karim',price:500000,deposit:200000,date:'2026-11-01',vendors:[{id:'v1',name:'Vidéaste',price:80000,paid:30000}],expenses:[{id:'e1',category:'Transport',planned:10000,actual:8000}],tasks:[],deliverables:[],reminders:[],specificCosts:{usb:5000},cover:'',reservePct:20};
 function harness(role){
  let state={revision:1,weddings:[structuredClone(wedding)],expenses:[{id:'x',amount:1000}],movements:[{id:'m',account:'security',kind:'deposit',amount:5000}],goals:{security:1},history:[{id:'h',action:'Dépense ajoutée',data:{}}],employees:[{id:'p',salary:100000}],invoices:[{id:'i'}],equipment:[{id:'q'}],debts:[{id:'d'}],vendors:[],billing:null};
@@ -28,6 +28,10 @@ test('Un assistant ne reçoit aucun montant ni donnée financière',async()=>{
 });
 test('Le gérant reçoit toutes les données',async()=>{
  const data=await (await harness('gerant').finances('GET')).json();
+ assert.equal(data.weddings[0].price,500000);assert.equal(data.employees.length,1);
+});
+test('L’administrateur reçoit toutes les données',async()=>{
+ const data=await (await harness('admin').finances('GET')).json();
  assert.equal(data.weddings[0].price,500000);assert.equal(data.employees.length,1);
 });
 test('Les modifications d’un assistant gardent les montants enregistrés',async()=>{

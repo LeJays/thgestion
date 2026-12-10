@@ -5,8 +5,9 @@ import {getUser} from '../platform/identity.mjs';
 // Compte connecté pour la requête en cours : il est inscrit dans le journal d'activité.
 const actorStore=new AsyncLocalStorage<{email:string}>();
 export const withActor=(fn:(req:Request)=>Promise<Response>)=>(req:Request)=>actorStore.run({email:''},()=>fn(req));
-export const ROLES=['gerant','assistant'] as const;
+export const ROLES=['gerant','admin','assistant'] as const;
 export type Role=typeof ROLES[number];
+export const isManagerRole=(role:Role)=>role==='gerant'||role==='admin';
 // Le nom d'hôte suffit : sur Vercel la requête interne est en http, le navigateur envoie https.
 export function sameOrigin(req:Request){
  const origin=req.headers.get('Origin');
@@ -35,10 +36,10 @@ export async function accessFor(req:Request):Promise<{workspace:string,role:Role
  const current=actorStore.getStore();if(current)current.email=email;
  return {workspace:r.rows[0].workspace,role:r.rows[0].role,email};
 }
-export function requireManager(role:Role){if(role!=='gerant')throw new Error('403:Cette partie est réservée au gérant.')}
+export function requireManager(role:Role){if(!isManagerRole(role))throw new Error('403:Cette partie est réservée au gérant ou à l’administrateur.')}
 // Vue d'un assistant : aucune donnée financière (montants, trésorerie, salaires, factures, dettes, journal).
 export function viewFor(data:any,role:Role){
- if(role==='gerant'||!data||!Array.isArray(data.weddings))return data;
+ if(isManagerRole(role)||!data||!Array.isArray(data.weddings))return data;
  return {...data,weddings:data.weddings.map(hideWeddingFinance),movements:[],goals:{},history:[],expenses:[],employees:[],invoices:[],equipment:[],debts:[]};
 }
 export function hideWeddingFinance(w:any){
