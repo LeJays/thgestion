@@ -5,7 +5,6 @@ import { getDatabase } from './database.mjs';
 
 const scrypt = promisify(scryptCallback);
 const requestContext = new AsyncLocalStorage();
-const sessions = new Map();
 export const runWithRequest = (req, fn) => requestContext.run(req, fn);
 export const sessionCookie = 'th_local_session';
 
@@ -16,17 +15,23 @@ export async function getUser() {
   const req = requestContext.getStore();
   if (!req) return null;
   const token = cookie(req, sessionCookie);
-  const email = sessions.get(token);
-  if (!email) return null;
-  const row = (await getDatabase().pool.query('SELECT email,name FROM local_users WHERE email=$1', [email])).rows[0];
+  if (!token) return null;
+  const tokenHash=createHash('sha256').update(token).digest('hex');
+  const row = (await getDatabase().pool.query('SELECT u.email,u.name FROM local_sessions s JOIN local_users u ON u.email=s.email WHERE s.token_hash=$1 AND s.expires_at>now()', [tokenHash])).rows[0];
   return row ? { email: row.email, name: row.name } : null;
 }
 export async function createSession(email) {
   const token = randomBytes(32).toString('base64url');
-  sessions.set(token, email.toLowerCase());
+  const tokenHash=createHash('sha256').update(token).digest('hex');
+  await getDatabase().pool.query('DELETE FROM local_sessions WHERE expires_at<now()');
+  await getDatabase().pool.query("INSERT INTO local_sessions(token_hash,email,expires_at) VALUES($1,$2,now()+interval '30 days')",[tokenHash,email.toLowerCase()]);
   return token;
 }
-export function destroySession(token) { sessions.delete(token); }
+export async function destroySession(token) {
+  if(!token)return;
+  const tokenHash=createHash('sha256').update(token).digest('hex');
+  await getDatabase().pool.query('DELETE FROM local_sessions WHERE token_hash=$1',[tokenHash]);
+}
 
 export const admin = {
   async createUser({ email, password, data = {} }) {

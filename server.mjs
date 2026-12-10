@@ -8,10 +8,19 @@ import { migrateLegacyLocalBlobs } from './server/platform/blobs.mjs';
 import { authenticate, admin, createPasswordReset, createSession, destroySession, getUser, resetPassword, runWithRequest, sessionCookie, setPassword } from './server/platform/identity.mjs';
 import { sameOrigin, workspaceFromKey, normalizeEmail } from './server/lib/finance.mjs';
 
-const root = fileURLToPath(new URL('.', import.meta.url)).replace(/[\\/]$/,'');
-const routes = Object.fromEntries([
-  'account','business','company-expenses','document','finance-files','finances','payroll','shared-docs','wedding-programs',
-].map(name => [name, () => import(`./server/routes/${name}.mts`)]));
+const root = process.cwd();
+const routes = {
+  account:()=>import('./server/routes/account.mts'),
+  business:()=>import('./server/routes/business.mts'),
+  'company-expenses':()=>import('./server/routes/company-expenses.mts'),
+  document:()=>import('./server/routes/document.mts'),
+  'finance-files':()=>import('./server/routes/finance-files.mts'),
+  finances:()=>import('./server/routes/finances.mts'),
+  payroll:()=>import('./server/routes/payroll.mts'),
+  'shared-docs':()=>import('./server/routes/shared-docs.mts'),
+  'wedding-programs':()=>import('./server/routes/wedding-programs.mts'),
+};
+const sessionCookieValue=(token,clear=false)=>`${sessionCookie}=${token}; Path=/; HttpOnly; SameSite=Lax${clear?'; Max-Age=0':''}${process.env.VERCEL?'; Secure':''}`;
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2','.ttf':'font/ttf','.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
 
 function loadEnv() {
@@ -60,22 +69,22 @@ async function authRoute(req,res,url){
     try{await admin.createUser({email,password:data.password,data:{user_metadata:{full_name:name}}})}
     catch(error){return json(res,error.status===422?409:500,{error:error.status===422?'Un compte local existe déjà avec cette adresse. Connecte-toi.':'Création du compte impossible.'})}
     const token=await createSession(email);
-    return json(res,201,{ok:true,user:{email,name}},{'Set-Cookie':`${sessionCookie}=${token}; Path=/; HttpOnly; SameSite=Lax`});
+    return json(res,201,{ok:true,user:{email,name}},{'Set-Cookie':sessionCookieValue(token)});
   }
   if(url.pathname==='/api/auth/login'&&req.method==='POST'){
     const data=await bodyJson(req),user=await authenticate(data.email,data.password);
     if(!user)return json(res,401,{error:'Email ou mot de passe incorrect.'});
-    const token=await createSession(user.email);return json(res,200,{user},{'Set-Cookie':`${sessionCookie}=${token}; Path=/; HttpOnly; SameSite=Lax`});
+    const token=await createSession(user.email);return json(res,200,{user},{'Set-Cookie':sessionCookieValue(token)});
   }
   if(url.pathname==='/api/auth/logout'&&req.method==='POST'){
-    destroySession(cookieValue(req,sessionCookie));return json(res,200,{ok:true},{'Set-Cookie':`${sessionCookie}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`});
+    await destroySession(cookieValue(req,sessionCookie));return json(res,200,{ok:true},{'Set-Cookie':sessionCookieValue('',true)});
   }
   if(url.pathname==='/api/auth/me'&&req.method==='GET'){
     const user=await runWithRequest(new Request(url,{headers:req.headers}),getUser);return json(res,200,{user});
   }
   if(url.pathname==='/api/auth/password'&&req.method==='POST'){
     const data=await bodyJson(req);if(typeof data.password!=='string'||data.password.length<8||data.password.length>200)return json(res,400,{error:'Le mot de passe doit contenir au moins 8 caractères.'});
-    if(data.resetToken){const result=await resetPassword(data.resetToken,data.password);if(!result)return json(res,400,{error:'Ce lien de réinitialisation est invalide ou expiré.'});const token=await createSession(result.email);return json(res,200,{ok:true},{'Set-Cookie':`${sessionCookie}=${token}; Path=/; HttpOnly; SameSite=Lax`})}
+    if(data.resetToken){const result=await resetPassword(data.resetToken,data.password);if(!result)return json(res,400,{error:'Ce lien de réinitialisation est invalide ou expiré.'});const token=await createSession(result.email);return json(res,200,{ok:true},{'Set-Cookie':sessionCookieValue(token)})}
     const request=new Request(url,{headers:new Headers({cookie:req.headers.cookie||''})}),user=await runWithRequest(request,getUser);if(!user)return json(res,401,{error:'Connectez-vous.'});
     await setPassword(user.email,data.password);return json(res,200,{ok:true});
   }
@@ -95,15 +104,31 @@ async function serveStatic(url,res){
 }
 
 loadEnv();
-const port=Number(process.env.PORT)||8889;
-try{await migrate();await migrateLegacyLocalBlobs()}catch(error){console.error(error.message);process.exitCode=1;await closeDatabase();process.exit()}
-const server=createServer(async(req,res)=>{
+let runtimeReady;
+export function initializeRuntime(){
+  if(!runtimeReady)runtimeReady=migrate();
+  return runtimeReady;
+}
+
+export async function handleRequest(req,res,{serverless=false}={}){
   try{
-    const host=req.headers.host||`localhost:${port}`,url=new URL(req.url||'/',`http://${host}`);
+    await initializeRuntime();
+    const host=req.headers.host||'localhost';let url=new URL(req.url||'/',`http://${host}`);
     if(url.pathname.startsWith('/api/auth/')){const result=await authRoute(req,res,url);if(result!==false)return}
-    if(url.pathname==='/'&&Number(url.port)===port){res.writeHead(302,{Location:`http://${url.hostname}:5173/legacy.html`,'Cache-Control':'no-store'});return res.end()}
     let handler,context={};
-    if(url.pathname.startsWith('/api/')){const name=url.pathname.slice(5).split('/')[0];if(routes[name])handler=(await routes[name]()).default}
+    if(url.pathname.startsWith('/api/')){
+      const parts=url.pathname.slice(5).split('/').filter(Boolean),name=parts[0];
+      if(routes[name]){
+        handler=(await routes[name]()).default;
+        if(name==='document')context.params={token:parts[1]||url.searchParams.get('token')||''};
+        if(name==='document'&&url.searchParams.get('legacy')==='1'){
+          const legacyUrl=new URL('/d/'+encodeURIComponent(context.params.token),url.origin);
+          const headers=new Headers(req.headers);
+          req=new Request(legacyUrl,{method:'GET',headers});
+          url=legacyUrl;
+        }
+      }
+    }
     else if((url.pathname.startsWith('/document/')||url.pathname.startsWith('/d/'))&&req.method==='GET'){
       context.params={token:url.pathname.split('/').filter(Boolean).at(-1)};handler=(await routes.document()).default;
     }
@@ -114,8 +139,15 @@ const server=createServer(async(req,res)=>{
       res.writeHead(response.status,Object.fromEntries(response.headers.entries()));if(response.body)for await(const chunk of response.body)res.write(chunk);return res.end();
     }
     if(url.pathname.startsWith('/api/'))return json(res,404,{error:'Route introuvable.'});
+    if(serverless){res.writeHead(404);return res.end('Not found')}
     return serveStatic(url,res);
   }catch(error){console.error(error);return json(res,error.status||500,{error:error.status?error.message:'Erreur du serveur local.'})}
-});
-server.listen(port,'127.0.0.1',()=>console.log(`Application locale : http://localhost:${port}`));
-for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(async()=>{await closeDatabase();process.exit(0)}));
+}
+
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  const port=Number(process.env.PORT)||8889;
+  try{await initializeRuntime();await migrateLegacyLocalBlobs()}catch(error){console.error(error.message);process.exitCode=1;await closeDatabase();process.exit()}
+  const server=createServer((req,res)=>handleRequest(req,res));
+  server.listen(port,'127.0.0.1',()=>console.log(`Application locale : http://localhost:${port}`));
+  for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(async()=>{await closeDatabase();process.exit(0)}));
+}

@@ -21,6 +21,7 @@
   },
   "private": true,
   "scripts": {
+    "build": "vite build",
     "dev": "node dev.mjs",
     "dev:api": "node server.mjs",
     "dev:web": "vite --host 127.0.0.1",
