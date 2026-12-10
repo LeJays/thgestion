@@ -4,7 +4,12 @@
   "outputDirectory": "dist",
   "functions": {
     "api/[...path].mjs": {
-      "includeFiles": "db/migrations/**",
+      "includeFiles": [
+        "db/migrations/**",
+        "server/**",
+        "finance-math.js",
+        "business-math.js"
+      ],
       "maxDuration": 30
     }
   },
