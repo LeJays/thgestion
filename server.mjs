@@ -110,10 +110,16 @@ export function initializeRuntime(){
   return runtimeReady;
 }
 
+function requestUrl(req){
+  const host=String(req.headers['x-forwarded-host']||req.headers.host||'localhost').split(',')[0].trim();
+  const proto=String(req.headers['x-forwarded-proto']||(process.env.VERCEL?'https':'http')).split(',')[0].trim();
+  return new URL(req.url||'/',`${proto}://${host}`);
+}
+
 export async function handleRequest(req,res,{serverless=false}={}){
   try{
     await initializeRuntime();
-    const host=req.headers.host||'localhost';let url=new URL(req.url||'/',`http://${host}`);
+    let url=requestUrl(req);
     if(url.pathname.startsWith('/api/auth/')){const result=await authRoute(req,res,url);if(result!==false)return}
     let handler,context={};
     if(url.pathname.startsWith('/api/')){
@@ -141,7 +147,12 @@ export async function handleRequest(req,res,{serverless=false}={}){
     if(url.pathname.startsWith('/api/'))return json(res,404,{error:'Route introuvable.'});
     if(serverless){res.writeHead(404);return res.end('Not found')}
     return serveStatic(url,res);
-  }catch(error){console.error(error);return json(res,error.status||500,{error:error.status?error.message:'Erreur du serveur local.'})}
+  }catch(error){
+    console.error(error);
+    const coded=/^(400|401|403|409):(.+)$/.exec(error.message||'');
+    const status=error.status||(coded?Number(coded[1]):500);
+    return json(res,status,{error:error.status?error.message:coded?coded[2]:'Erreur du serveur local.'});
+  }
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
