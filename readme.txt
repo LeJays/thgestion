@@ -14,6 +14,8 @@ Règle de migration : les calculs, validations, rôles et règles de gestion exi
 
 Authentification locale : le premier compte créé devient gérant et rattache les dossiers du navigateur. Le gérant crée les comptes d’équipe avec un mot de passe provisoire. En mode local, un lien de réinitialisation valable 30 minutes est affiché dans le terminal du serveur au lieu d’être envoyé par email.
 
+Créer un compte gérant directement dans Neon : configurer DATABASE_URL dans .env, puis exécuter npm run create-manager. La commande demande l’espace, l’adresse e-mail, le nom et le mot de passe (saisie masquée), puis enregistre le mot de passe haché.
+
 Fichiers importants
 - server.mjs : serveur HTTP et service des routes locales.
 - server/routes/ : opérations métier précédemment exposées comme fonctions hébergées.

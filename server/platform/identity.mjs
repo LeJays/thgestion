@@ -33,15 +33,20 @@ export async function destroySession(token) {
   await getDatabase().pool.query('DELETE FROM local_sessions WHERE token_hash=$1',[tokenHash]);
 }
 
+export async function hashPassword(password) {
+  if (typeof password !== 'string' || password.length < 8) throw Object.assign(new Error('Mot de passe trop court.'), { status: 422 });
+  const salt = randomBytes(16).toString('hex');
+  const hash = (await scrypt(password, salt, 64)).toString('hex');
+  return `${salt}:${hash}`;
+}
+
 export const admin = {
   async createUser({ email, password, data = {} }) {
     const cleanEmail = String(email).trim().toLowerCase();
     const name = data.user_metadata?.full_name || '';
-    if (typeof password !== 'string' || password.length < 8) throw Object.assign(new Error('Mot de passe trop court.'), { status: 422 });
-    const salt = randomBytes(16).toString('hex');
-    const hash = (await scrypt(password, salt, 64)).toString('hex');
+    const passwordHash = await hashPassword(password);
     try {
-      await getDatabase().pool.query('INSERT INTO local_users(email,name,password_hash) VALUES($1,$2,$3)', [cleanEmail, name, `${salt}:${hash}`]);
+      await getDatabase().pool.query('INSERT INTO local_users(email,name,password_hash) VALUES($1,$2,$3)', [cleanEmail, name, passwordHash]);
     } catch (error) {
       if (error.code === '23505') throw Object.assign(new Error('Un compte existe déjà avec cette adresse.'), { status: 422 });
       throw error;

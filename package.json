@@ -25,6 +25,7 @@
     "dev": "node dev.mjs",
     "dev:api": "node server.mjs",
     "dev:web": "vite --host 127.0.0.1",
+    "create-manager": "node --env-file=.env scripts/create-manager.mjs",
     "test": "node --test tests/*.test.cjs",
     "test:ui": "playwright test tests/send-ui.spec.cjs tests/finance-ui.spec.cjs tests/business-ui.spec.cjs tests/reminders-ui.spec.cjs tests/vendors-ui.spec.cjs tests/debts-ui.spec.cjs tests/tasks-ui.spec.cjs --workers=1",
     "typecheck": "tsc --noEmit --allowJs --types node --esModuleInterop --module esnext --moduleResolution bundler --target es2022 --skipLibCheck server/routes/*.mts server/lib/*.mts db/schema.mts"
