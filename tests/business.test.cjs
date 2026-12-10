@@ -5,7 +5,7 @@ const math=require('../finance-math.js'),biz=require('../business-math.js');
 function load(path,imports){const exports={};const code=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;vm.runInNewContext(code,{exports,require:id=>id in imports?imports[id]:require(id),Response,Request,URL,Date,Buffer,Set,Map,JSON,Number,String,Array,Object,Error}); return exports}
 function harness(){
  let state={revision:0,weddings:[{id:'w1',client:'Mme Ruth',date:'2026-10-01',price:500000,deposit:200000,vendors:[],expenses:[],specificCosts:{}}],expenses:[],movements:[],goals:{},history:[],employees:[],invoices:[],equipment:[],billing:null};
- const lib=load('netlify/lib/finance.mts',{'@netlify/database':{getDatabase(){throw Error('Unexpected database access')}}});
+ const lib=load('server/lib/finance.mts',{'../platform/database.mjs':{getDatabase(){throw Error('Unexpected database access')}}});
  const client={async query(sql,p){
   if(sql.startsWith('INSERT INTO invoices')){const [,id,weddingId,kind,number,issueDate,dueDate,status,client,total,paid,data,sourceId]=p;state.invoices=state.invoices.filter(i=>i.id!==id).concat({...JSON.parse(data),id,weddingId,kind,number,issueDate,dueDate,status,client,total,paid,sourceId:state.invoices.find(i=>i.id===id)?.sourceId??sourceId})}
   else if(sql.startsWith("UPDATE invoices SET status='Convertie'"))state.invoices.find(i=>i.id===p[1]).status='Convertie';
@@ -18,8 +18,8 @@ function harness(){
   return {rows:[]};
  }};
  const mock={...lib,accessFor:async req=>{lib.sameOrigin(req);return {workspace:lib.workspaceFor(req),role:req.headers.get('X-Test-Role')||'gerant',email:'test@example.com'}},withActor:fn=>fn,snapshot:async()=>structuredClone(state),transaction:async(w,fn)=>{const before=structuredClone(state);try{return await fn(client)}catch(e){state=before;throw e}},audit:async(c,w,action,data)=>{state.history.push({action,data})}};
- const handler=load('netlify/functions/business.mts',{'../lib/finance.mjs':mock,'../../business-math.js':biz}).default;
- const post=async body=>{const r=await handler(new Request('http://localhost/.netlify/functions/business',{method:'POST',headers:{'X-Workspace-Key':'12345678-1234-4123-8123-123456789abc','Content-Type':'application/json'},body:JSON.stringify(body)}));return {status:r.status,body:await r.json()}};
+ const handler=load('server/routes/business.mts',{'../lib/finance.mjs':mock,'../../business-math.js':biz}).default;
+ const post=async body=>{const r=await handler(new Request('http://localhost/api/business',{method:'POST',headers:{'X-Workspace-Key':'12345678-1234-4123-8123-123456789abc','Content-Type':'application/json'},body:JSON.stringify(body)}));return {status:r.status,body:await r.json()}};
  return {post,get state(){return state}};
 }
 const invoice=(extra={})=>({action:'invoice',id:'inv_1',weddingId:'w1',kind:'facture',number:'',issueDate:'2026-10-02',dueDate:'2026-10-17',status:'Émise',client:'Mme Ruth',clientContact:'',title:'COUVERTURE PHOTO',description:'• Photos',items:[{label:'Pack basic',qty:1,unitPrice:500000}],discount:0,paid:200000,conditions:'',notes:'',...extra});

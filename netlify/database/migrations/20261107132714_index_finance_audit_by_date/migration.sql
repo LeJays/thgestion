@@ -1,1 +1,0 @@
-CREATE INDEX "finance_audit_workspace_date_idx" ON "finance_audit" ("workspace","date" DESC NULLS LAST,"id");

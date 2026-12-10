@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
 const math=require('../finance-math.js');
 function load(path,imports){const exports={};const code=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;vm.runInNewContext(code,{exports,require:id=>id in imports?imports[id]:require(id),Response,Request,URL,Date,Buffer,Set,Map});return exports}
-const lib=load('netlify/lib/finance.mts',{'@netlify/database':{getDatabase(){throw Error('Unexpected database access')}}});
+const lib=load('server/lib/finance.mts',{'../platform/database.mjs':{getDatabase(){throw Error('Unexpected database access')}}});
 const wedding={id:'w1',type:'mariage',client:'Aïcha & Karim',price:500000,deposit:200000,date:'2026-11-01',vendors:[{id:'v1',name:'Vidéaste',price:80000,paid:30000}],expenses:[{id:'e1',category:'Transport',planned:10000,actual:8000}],tasks:[],deliverables:[],reminders:[],specificCosts:{usb:5000},cover:'',reservePct:20};
 function harness(role){
  let state={revision:1,weddings:[structuredClone(wedding)],expenses:[{id:'x',amount:1000}],movements:[{id:'m',account:'security',kind:'deposit',amount:5000}],goals:{security:1},history:[{id:'h',action:'Dépense ajoutée',data:{}}],employees:[{id:'p',salary:100000}],invoices:[{id:'i'}],equipment:[{id:'q'}],debts:[{id:'d'}],vendors:[],billing:null};
@@ -13,9 +13,9 @@ function harness(role){
   return {rows:[]};
  }};
  const mock={...lib,accessFor:async()=>({workspace:'w',role,email:role+'@example.com'}),withActor:fn=>fn,snapshot:async()=>structuredClone(state),readSnapshot:async()=>structuredClone(state),syncAlreadyApplied:async()=>false,transaction:async(w,fn)=>fn(client),audit:async()=>{}};
- const imports={'../lib/finance.mjs':mock,'../../finance-math.js':math,'@netlify/blobs':{getStore(){throw Error('Unexpected file access')}}};
- const finances=load('netlify/functions/finances.mts',imports).default;
- const payroll=load('netlify/functions/payroll.mts',imports).default;
+ const imports={'../lib/finance.mjs':mock,'../../finance-math.js':math,'../platform/blobs.mjs':{getStore(){throw Error('Unexpected file access')}}};
+ const finances=load('server/routes/finances.mts',imports).default;
+ const payroll=load('server/routes/payroll.mts',imports).default;
  const call=(handler,method,body)=>handler(new Request('http://localhost/x',{method,headers:{'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})}));
  return {finances:(m,b)=>call(finances,m,b),payroll:b=>call(payroll,'POST',b),get state(){return state}};
 }

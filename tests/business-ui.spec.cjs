@@ -1,5 +1,5 @@
 const {test,expect}=require('@playwright/test');
-const mockAccount=page=>page.route('**/.netlify/functions/account',r=>r.fulfill({json:{user:{email:'gerant@example.com'},member:{email:'gerant@example.com',role:'gerant',name:'Gérant'},setup:{available:false,reason:''},members:[]}}));
+const mockAccount=page=>page.route('**/api/account',r=>r.fulfill({json:{user:{email:'gerant@example.com'},member:{email:'gerant@example.com',role:'gerant',name:'Gérant'},setup:{available:false,reason:''},members:[]}}));
 const fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
 const biz=require('../business-math.js');
 test.setTimeout(60000);
@@ -8,7 +8,7 @@ function load(path,imports){const exports={};const code=ts.transpileModule(fs.re
 const today=new Date().toISOString().slice(0,10);
 async function mockAPI(page){
  const state={revision:1,weddings:[{id:'w1',type:'evenement',client:'Mme Tchoupi Ruth',date:'2026-09-12',venue:'Yaoundé',phone:'+237 600 00 00 00',price:125000,deposit:50000,color:'#5b7fa6',cover:'',notes:'Anniversaire',status:'',deliveryDate:'',deliveryLink:'',deliveryStatus:'Non commencé',reservePct:20,specificCosts:{},vendors:[{id:'v1',role:'Vidéaste',name:'Paul',phone:'',price:30000,paid:10000}],tasks:[],deliverables:[{id:'d1',name:'Galerie privée en ligne',done:false}],expenses:[],reminders:[]}],expenses:[],movements:[],goals:{},history:[],employees:[],invoices:[],equipment:[],billing:null};
- const lib=load('netlify/lib/finance.mts',{'@netlify/database':{getDatabase(){throw Error('no db')}}});
+ const lib=load('server/lib/finance.mts',{'../platform/database.mjs':{getDatabase(){throw Error('no db')}}});
  const client={async query(sql,p){
   if(sql.startsWith('INSERT INTO invoices')){const [,id,weddingId,kind,number,issueDate,dueDate,status,client,total,paid,data,sourceId]=p;const old=state.invoices.find(i=>i.id===id);state.invoices=state.invoices.filter(i=>i.id!==id).concat({...JSON.parse(data),id,weddingId,kind,number,issueDate,dueDate,status,client,total,paid,sourceId:old?.sourceId??sourceId})}
   else if(sql.startsWith("UPDATE invoices SET status='Convertie'"))state.invoices.find(i=>i.id===p[1]).status='Convertie';
@@ -17,10 +17,10 @@ async function mockAPI(page){
   else if(sql.startsWith('INSERT INTO billing_settings'))state.billing=JSON.parse(p[1]);
   return {rows:[]};
  }};
- const handler=load('netlify/functions/business.mts',{'../lib/finance.mjs':{...lib,accessFor:async req=>{lib.sameOrigin(req);return {workspace:lib.workspaceFor(req),role:req.headers.get('X-Test-Role')||'gerant',email:'test@example.com'}},withActor:fn=>fn,snapshot:async()=>structuredClone(state),transaction:async(w,fn)=>fn(client),audit:async(c,w,action,data)=>{state.history.push({id:'h'+state.history.length,date:new Date().toISOString(),action,data})}},'../../business-math.js':biz}).default;
- await page.route('**/.netlify/functions/**',async route=>{
+ const handler=load('server/routes/business.mts',{'../lib/finance.mjs':{...lib,accessFor:async req=>{lib.sameOrigin(req);return {workspace:lib.workspaceFor(req),role:req.headers.get('X-Test-Role')||'gerant',email:'test@example.com'}},withActor:fn=>fn,snapshot:async()=>structuredClone(state),transaction:async(w,fn)=>fn(client),audit:async(c,w,action,data)=>{state.history.push({id:'h'+state.history.length,date:new Date().toISOString(),action,data})}},'../../business-math.js':biz}).default;
+ await page.route('**/api/**',async route=>{
   const req=route.request(),endpoint=new URL(req.url()).pathname.split('/').pop();
-  if(endpoint==='business'){const r=await handler(new Request('http://localhost/.netlify/functions/business',{method:'POST',headers:{'X-Workspace-Key':req.headers()['x-workspace-key'],'Content-Type':'application/json'},body:req.postData()}));return route.fulfill({status:r.status,json:await r.json()})}
+  if(endpoint==='business'){const r=await handler(new Request('http://localhost/api/business',{method:'POST',headers:{'X-Workspace-Key':req.headers()['x-workspace-key'],'Content-Type':'application/json'},body:req.postData()}));return route.fulfill({status:r.status,json:await r.json()})}
   if(endpoint==='finances'){if(req.method()==='PUT'){const b=req.postDataJSON();state.weddings=b.weddings;state.revision++}return route.fulfill({json:state})}
   if(endpoint==='wedding-programs')return route.fulfill({json:[]});
   return route.fulfill({json:[]});
@@ -31,7 +31,7 @@ for(const [name,width,height] of [['ordinateur',1440,1000],['téléphone',390,84
  test('Factures, alertes, indicateurs et matériel sur '+name,async({page})=>{
   await page.setViewportSize({width,height});const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
   const state=await mockAPI(page);
-  await mockAccount(page);await page.goto('http://localhost:8889');await expect(page.locator('#syncBanner')).toContainText('Données synchronisées');
+  await mockAccount(page);await page.goto('http://localhost:8889/legacy.html');await expect(page.locator('#syncBanner')).toContainText('Données synchronisées');
   const view=page.locator('#workspaceView');
   // Alertes automatiques et indicateurs
   await expect(view).toContainText('Paiement client en retard');await expect(view).toContainText('Prestataires à payer');
@@ -89,7 +89,7 @@ test('Reçu de paiement professionnel pour un employé',async({page})=>{
  const month=today.slice(0,7);
  state.employees=[{id:'e1',name:'Jean Mbarga',role:'Assistant photographe',phone:'+237 690 00 00 00',salary:80000,startDate:'2026-01-01',active:true}];
  state.expenses=[{id:'pay_1',date:today,category:'Salaires',detail:'Salaire · Jean Mbarga',amount:80000,paymentMethod:'Mobile Money',description:'',receipt:'',employeeId:'e1',payPeriod:month,payKind:'salary'}];
- await mockAccount(page);await page.goto('http://localhost:8889');await expect(page.locator('#syncBanner')).toContainText('Données synchronisées');
+ await mockAccount(page);await page.goto('http://localhost:8889/legacy.html');await expect(page.locator('#syncBanner')).toContainText('Données synchronisées');
  await page.locator('#mainNav [data-page="invoices"]').click();
  await expect(page.locator('#newDocEmployee')).toHaveCount(0);
  await expect(page.locator('#employeeReceipts')).toContainText('RP-'+today.slice(0,4)+'-0001');await expect(page.locator('#employeeReceipts')).toContainText('Jean Mbarga');

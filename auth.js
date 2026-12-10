@@ -2,7 +2,7 @@
    - Gérant : voit et gère tout, crée les comptes de l'équipe.
    - Assistant : prestations, programme, équipe, tâches, livraison et rappels, sans aucun montant. */
 (function(){
- const I=window.NetlifyIdentity;
+ const I=window.LocalIdentity;
  const KEY='thWeddingProgramKey';
  // L'ancienne clé de l'appareil permet au gérant de rattacher les dossiers déjà enregistrés.
  let deviceKey=null;try{deviceKey=localStorage.getItem(KEY);if(!deviceKey){deviceKey=crypto.randomUUID();localStorage.setItem(KEY,deviceKey)}}catch{}
@@ -22,7 +22,7 @@
  const body=()=>document.getElementById('authBody');
 
  async function api(method,payload){
-  const r=await fetch('/.netlify/functions/account',{method,headers:{'Content-Type':'application/json',...(deviceKey?{'X-Workspace-Key':deviceKey}:{})},...(payload?{body:JSON.stringify(payload)}:{})});
+  const r=await fetch('/api/account',{method,headers:{'Content-Type':'application/json',...(deviceKey?{'X-Workspace-Key':deviceKey}:{})},...(payload?{body:JSON.stringify(payload)}:{})});
   const data=await r.json().catch(()=>({}));
   if(!r.ok)throw Error(data.error||'Service indisponible. Réessayez.');
   return data;
@@ -54,8 +54,8 @@
     async d=>{await I.login(String(d.get('email')).trim(),String(d.get('password')));await refresh()});
   },
   forgot(){
-   form(`<h1>Mot de passe oublié</h1><p class="muted">Recevez un lien par email pour choisir un nouveau mot de passe.</p><form>${field('email','Adresse email','email','autocomplete="email"')}<p class="auth-error" role="alert"></p><button type="submit" class="gold">Envoyer le lien</button></form><button class="link-btn" data-auth="login">← Retour à la connexion</button>`,
-    async d=>{await I.requestPasswordRecovery(String(d.get('email')).trim());body().querySelector('form').outerHTML='<p class="auth-note">Si un compte existe pour cette adresse, un email vient d’être envoyé. Pensez à vérifier les courriers indésirables.</p>'});
+   form(`<h1>Mot de passe oublié</h1><p class="muted">Recevez un lien par email pour choisir un nouveau mot de passe.</p><form>${field('email','Adresse email','email','autocomplete="email"')}<p class="auth-error" role="alert"></p><button type="submit" class="gold">Créer un lien de réinitialisation</button></form><button class="link-btn" data-auth="login">← Retour à la connexion</button>`,
+    async d=>{await I.requestPasswordRecovery(String(d.get('email')).trim());body().querySelector('form').outerHTML='<p class="auth-note">Si un compte existe, un lien valable 30 minutes a été affiché dans le terminal du serveur local.</p>'});
   },
   reset(){
    form(`<h1>Nouveau mot de passe</h1><p class="muted">Choisissez votre nouveau mot de passe (8 caractères minimum).</p><form>${field('password','Nouveau mot de passe','password','minlength="8" autocomplete="new-password"')}<p class="auth-error" role="alert"></p><button type="submit" class="gold">Enregistrer</button></form>`,

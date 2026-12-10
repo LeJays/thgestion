@@ -7,10 +7,11 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "@netlify/blobs": "^11.1.7",
-    "@netlify/database": "^2.0.1",
-    "@netlify/identity": "^2.0.1",
-    "drizzle-orm": "^1.0.0-beta.22"
+    "drizzle-orm": "^1.0.0-beta.22",
+    "pg": "^8.16.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.2"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",
@@ -20,9 +21,11 @@
   },
   "private": true,
   "scripts": {
-    "dev": "/opt/buildhome/node-deps/node_modules/.bin/netlify dev --port 8889",
+    "dev": "node dev.mjs",
+    "dev:api": "node server.mjs",
+    "dev:web": "vite --host 127.0.0.1",
     "test": "node --test tests/*.test.cjs",
     "test:ui": "playwright test tests/send-ui.spec.cjs tests/finance-ui.spec.cjs tests/business-ui.spec.cjs tests/reminders-ui.spec.cjs tests/vendors-ui.spec.cjs tests/debts-ui.spec.cjs tests/tasks-ui.spec.cjs --workers=1",
-    "typecheck": "tsc --noEmit --allowJs --types node --esModuleInterop --module esnext --moduleResolution bundler --target es2022 --skipLibCheck netlify/functions/*.mts netlify/lib/*.mts db/schema.ts"
+    "typecheck": "tsc --noEmit --allowJs --types node --esModuleInterop --module esnext --moduleResolution bundler --target es2022 --skipLibCheck server/routes/*.mts server/lib/*.mts db/schema.mts"
   }
 }

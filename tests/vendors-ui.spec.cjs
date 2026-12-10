@@ -1,12 +1,12 @@
 const {test,expect}=require('@playwright/test');
-const mockAccount=page=>page.route('**/.netlify/functions/account',r=>r.fulfill({json:{user:{email:'gerant@example.com'},member:{email:'gerant@example.com',role:'gerant',name:'Gérant'},setup:{available:false,reason:''},members:[]}}));
+const mockAccount=page=>page.route('**/api/account',r=>r.fulfill({json:{user:{email:'gerant@example.com'},member:{email:'gerant@example.com',role:'gerant',name:'Gérant'},setup:{available:false,reason:''},members:[]}}));
 test.setTimeout(60000);
 // Répertoire des prestataires : enregistrement automatique, ajout manuel et saisie automatique dans une prestation.
 async function mockAPI(page){
  const state={revision:1,weddings:[{id:'w1',type:'evenement',client:'Mariage Ruth & Eric',date:'2026-12-07',venue:'Yaoundé',phone:'',price:300000,deposit:100000,color:'#5b7fa6',cover:'',notes:'',status:'',deliveryDate:'',deliveryLink:'',deliveryStatus:'Non commencé',reservePct:20,specificCosts:{},vendors:[{id:'v1',role:'Vidéaste',name:'Alain Kamga',phone:'677 00 00 00',price:30000,paid:10000,status:'Confirmé'}],expenses:[],tasks:[],deliverables:[],reminders:[]}],
   expenses:[],movements:[],goals:{},history:[],employees:[],invoices:[],equipment:[],vendors:[],billing:null};
  let n=0;
- await page.route('**/.netlify/functions/**',async route=>{
+ await page.route('**/api/**',async route=>{
   const req=route.request(),endpoint=new URL(req.url()).pathname.split('/').pop();
   if(endpoint==='finances'){if(req.method()==='PUT'){state.weddings=req.postDataJSON().weddings;state.revision++}return route.fulfill({json:state})}
   if(endpoint==='business'){const b=req.postDataJSON();
@@ -21,7 +21,7 @@ test('Répertoire des prestataires',async({page})=>{
  await page.clock.setFixedTime(new Date('2026-12-01T09:00:00'));
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const state=await mockAPI(page);
- await mockAccount(page);await page.goto('http://localhost:8889');await expect(page.locator('#syncBanner')).toContainText('Données synchronisées');
+ await mockAccount(page);await page.goto('http://localhost:8889/legacy.html');await expect(page.locator('#syncBanner')).toContainText('Données synchronisées');
  // Le prestataire déjà saisi dans la prestation est enregistré automatiquement.
  await expect.poll(()=>state.vendors.map(v=>v.name+'|'+v.phone)).toEqual(['Alain Kamga|677 00 00 00']);
  await page.locator('#mainNav [data-page="team"]').click();
