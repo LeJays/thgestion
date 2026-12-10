@@ -6,6 +6,10 @@
     "api/[...path].mjs": {
       "includeFiles": "{db/migrations/**,server/**,finance-math.js,business-math.js}",
       "maxDuration": 30
+    },
+    "api/auth/[...path].mjs": {
+      "includeFiles": "{db/migrations/**,server/**,finance-math.js,business-math.js}",
+      "maxDuration": 30
     }
   },
   "rewrites": [
