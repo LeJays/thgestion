@@ -5,10 +5,10 @@ function receiptPays(){
   return (finance.expenses||[]).filter(e=>e.payKind&&e.employeeId).slice()
     .sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.id).localeCompare(String(b.id)));
 }
-// Numéro séquentiel par année de paiement : RP-2026-0001, RP-2026-0002…
+// Numéro séquentiel par année de paiement : TH-RP-2026-0001, TH-RP-2026-0002…
 function receiptNumber(pay){
   const year=String(pay.date).slice(0,4),list=receiptPays().filter(p=>String(p.date).slice(0,4)===year);
-  return 'RP-'+year+'-'+String(Math.max(0,list.findIndex(p=>p.id===pay.id))+1).padStart(4,'0');
+  return 'TH-RP-'+year+'-'+String(Math.max(0,list.findIndex(p=>p.id===pay.id))+1).padStart(4,'0');
 }
 function receiptMonth(p){return /^\d{4}-\d{2}$/.test(p||'')?new Date(Number(p.slice(0,4)),Number(p.slice(5,7))-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):''}
 function receiptPurpose(pay){

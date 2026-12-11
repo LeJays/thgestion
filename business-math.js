@@ -22,9 +22,9 @@
   function invoiceOverdue(inv,today){
     return inv.kind==='facture'&&!['Brouillon','Payée','Annulée'].includes(inv.status)&&!!inv.dueDate&&inv.dueDate<today&&invoiceBalance(inv)>0;
   }
-  // Numéro suivant : FAC-2026-001, PRO-2026-001…
+  // Numéro suivant : TH-FAC-2026-001, TH-PRO-2026-001…
   function nextNumber(invoices,kind,date){
-    const prefix=(kind==='proforma'?'PRO':'FAC')+'-'+String(date).slice(0,4)+'-';
+    const prefix='TH-'+(kind==='proforma'?'PRO':'FAC')+'-'+String(date).slice(0,4)+'-';
     const max=(invoices||[]).reduce((m,i)=>{const n=String(i.number||'').startsWith(prefix)?Number(String(i.number).slice(prefix.length)):0;return Number.isSafeInteger(n)&&n>m?n:m},0);
     return prefix+String(max+1).padStart(3,'0');
   }

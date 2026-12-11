@@ -161,15 +161,15 @@ export default withActor(async(req:Request)=>{
     if(!validId(body.id))throw Error('400:Fiche invalide.');
     if(old){await c.query('DELETE FROM debts WHERE workspace=$1 AND id=$2',[workspace,body.id]);await audit(c,workspace,(old.direction==='owed'?'Dette':'Argent dehors')+' supprimé(e)',{before:old,after:{detail:old.person,amount:old.amount}})}
    }else if(action==='vendor-receipt'){
-    // Reçu de paiement remis à un prestataire. Numéro automatique RV-AAAA-0001 par année.
+    // Reçu de paiement remis à un prestataire. Numéro automatique TH-RV-AAAA-0001 par année.
     const {id,date,person,phone='',role='',amount,paymentMethod='',purpose='',weddingId=null,notes=''}=body;
     if(!validId(id)||!validDate(date)||!text(person,200,true)||!text(phone,60)||!text(role,120)||!validAmount(amount)||!text(paymentMethod,60)||!text(purpose,300)||!text(notes,2000))throw Error('400:Vérifiez le reçu : nom du prestataire, montant entier et date.');
     if(weddingId&&!state.weddings.some((w:any)=>w.id===weddingId))throw Error('400:Prestation introuvable.');
     const list=state.vendorReceipts||[],old=list.find((r:any)=>r.id===id);
     let number=old?.number;
-    if(!number||number.slice(3,7)!==date.slice(0,4)){
-     const year=date.slice(0,4),max=list.filter((r:any)=>r.id!==id&&r.number.startsWith('RV-'+year+'-')).reduce((m:number,r:any)=>Math.max(m,Number(r.number.slice(8))||0),0);
-     number='RV-'+year+'-'+String(max+1).padStart(4,'0');
+    if(!number||number.slice(6,10)!==date.slice(0,4)){
+     const year=date.slice(0,4),max=list.filter((r:any)=>r.id!==id&&r.number.startsWith('TH-RV-'+year+'-')).reduce((m:number,r:any)=>Math.max(m,Number(r.number.slice(11))||0),0);
+     number='TH-RV-'+year+'-'+String(max+1).padStart(4,'0');
     }
     const values={id,number,date,person:person.trim(),phone:phone.trim(),role:role.trim(),amount,paymentMethod:paymentMethod.trim(),purpose:purpose.trim(),weddingId:weddingId||null,notes:notes.trim()};
     await c.query('INSERT INTO vendor_receipts(workspace,id,number,date,person,phone,role,amount,payment_method,purpose,wedding_id,notes) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) ON CONFLICT(workspace,id) DO UPDATE SET number=EXCLUDED.number,date=EXCLUDED.date,person=EXCLUDED.person,phone=EXCLUDED.phone,role=EXCLUDED.role,amount=EXCLUDED.amount,payment_method=EXCLUDED.payment_method,purpose=EXCLUDED.purpose,wedding_id=EXCLUDED.wedding_id,notes=EXCLUDED.notes',

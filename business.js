@@ -254,7 +254,7 @@ function renderInvoiceLines(){
 function readInvoiceForm(){
   const inv=invoiceDraft.inv;
   inv.items=inv.items.map((l,i)=>{const get=k=>$('invLines').querySelector(`[data-line="${i}"][data-k="${k}"]`)?.value;return {label:(get('label')??l.label).trim?.()??'',qty:Math.round(Number(get('qty')??l.qty)||0),unitPrice:Math.round(Number(get('unitPrice')??l.unitPrice)||0)}});
-  Object.assign(inv,{issueDate:$('invIssue').value,dueDate:$('invDue').value||null,client:$('invClient').value.trim(),status:$('invStatus').value,clientContact:$('invContact').value,title:$('invTitle').value,description:$('invDesc').value,discount:Math.round(Number($('invDiscount').value)||0),paid:Math.round(Number($('invPaid').value)||0),conditions:$('invConditions').value,notes:$('invNotes').value});
+  Object.assign(inv,{number:$('invNumber').value||inv.number||'',issueDate:$('invIssue').value,dueDate:$('invDue').value||null,client:$('invClient').value.trim(),status:$('invStatus').value,clientContact:$('invContact').value,title:$('invTitle').value,description:$('invDesc').value,discount:Math.round(Number($('invDiscount').value)||0),paid:Math.round(Number($('invPaid').value)||0),conditions:$('invConditions').value,notes:$('invNotes').value});
   return {...inv,items:inv.items.map(l=>({...l}))};
 }
 function updateInvoiceLive(){
